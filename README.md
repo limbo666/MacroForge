@@ -79,22 +79,6 @@ Full protocol details, disassembly notes, and live verification logs live in [`d
 2. **Out-of-order knob dumps:** Bank 3 returns encoder IDs out of order—MacroForge always indexes by `buf[2]` (Key ID).
 3. **Write-only LEDs:** The firmware does not return `0xB0` LED state in `0xFA` bank dumps.
 
----
-
-## Quick Start
-
-### Run MacroForge
-Launch the compiled release binary:
-```powershell
-"new app\HidForgePro\bin\Release\net8.0-windows\MacroForge.exe"
-```
-
-### Build from Source
-Requires Windows 10/11 and the **.NET 8 SDK** (or newer):
-```powershell
-dotnet build "new app\HidForgePro\HidForgePro.csproj" -c Release
-```
-
 
 ---
 

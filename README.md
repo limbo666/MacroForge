@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.png" alt="MacroForge Logo" width="128" height="128" />
+  <img src="Assets/logo.png" alt="MacroForge Logo" width="128" height="128" />
 </p>
 
 <h1 align="center">MacroForge</h1>

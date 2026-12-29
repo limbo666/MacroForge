@@ -27,7 +27,13 @@
 
 A lot of macro keypads from AliExpress and other online stores come with software that barely does the job and leaves you guessing what actually got written to your device. **MacroForge** puts you back in control with full 3-bank reading, safe staged editing, JSON backups, live macro recording, verified flash-and-read-back integrity checks, and complete protocol documentation.
 
+<img width="1111" height="808" alt="image" src="https://github.com/user-attachments/assets/29f05994-ec36-4942-9e1e-f13ae915cc21" />
+
+
+
 ---
+
+
 
 ## Key Features (v1.0.0.3)
 

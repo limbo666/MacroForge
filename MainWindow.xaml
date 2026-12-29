@@ -1,0 +1,632 @@
+<Window x:Class="HidForgePro.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MacroForge v1.0.0.3 — 1189:8840 Command Center"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="1360" Height="820"
+        MinWidth="1120" MinHeight="700"
+        Background="{StaticResource BgFrame}"
+        Foreground="{StaticResource TextPrimary}"
+        FontFamily="Segoe UI"
+        FontSize="12.5"
+        WindowStartupLocation="CenterScreen"
+        PreviewKeyDown="Window_PreviewKeyDown">
+
+    <Grid Background="{StaticResource BgFrame}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="54"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="195"/>
+        </Grid.RowDefinitions>
+
+        <!-- ════════════════════ TOP TOOLBAR ════════════════════ -->
+        <Border Grid.Row="0" Background="{StaticResource BgPanel}"
+                BorderBrush="{StaticResource BorderHairline}" BorderThickness="0,0,0,1"
+                Padding="14,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Brand + Device Status Chip + Auto-Read -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Image Source="pack://application:,,,/Assets/logo.png"
+                           Width="30" Height="30" Margin="0,0,9,0"
+                           RenderOptions.BitmapScalingMode="HighQuality"
+                           VerticalAlignment="Center"/>
+                    <TextBlock Text="MacroForge" FontSize="15.5" FontWeight="Bold"
+                               VerticalAlignment="Center" Margin="0,0,7,0"/>
+                    <Border Background="#102533" BorderBrush="#1E6083" BorderThickness="1"
+                            CornerRadius="8" Padding="6,1" Margin="0,1,14,0" VerticalAlignment="Center">
+                        <TextBlock Text="v1.0.0.3" FontSize="10" FontFamily="Consolas"
+                                   FontWeight="SemiBold" Foreground="{StaticResource AccentSky}"/>
+                    </Border>
+
+                    <!-- Connection Status Pill -->
+                    <Border x:Name="ConnectionPill" Background="{StaticResource AccentErrBg}"
+                            BorderBrush="#6B232B" BorderThickness="1" CornerRadius="12"
+                            Padding="10,4" Margin="0,0,16,0" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="ConnectionDot" Width="8" Height="8"
+                                     Fill="{StaticResource AccentErr}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="ConnectionText" Text="Disconnected"
+                                       Foreground="{StaticResource TextPrimary}" FontSize="12"
+                                       FontWeight="Medium" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <CheckBox x:Name="AutoReadToggle" Style="{StaticResource SwitchToggle}"
+                              Content="Auto-Read" IsChecked="True" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Progress badge in center when busy -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center"
+                            VerticalAlignment="Center" x:Name="BusyPanel" Visibility="Collapsed">
+                    <TextBlock x:Name="BusyText" Text="Communicating..."
+                               Foreground="{StaticResource AccentSky}" FontSize="12" Margin="0,0,10,0"/>
+                    <ProgressBar x:Name="BusyBar" Width="120" Height="6" IsIndeterminate="True"
+                                 Foreground="{StaticResource AccentSky}" Background="{StaticResource BgElevated}"
+                                 BorderThickness="0"/>
+                </StackPanel>
+
+                <!-- Action Buttons -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnReadAll" Style="{StaticResource ForgeButton}"
+                            Content="Read All Banks" Margin="0,0,8,0" Click="BtnReadAll_Click"/>
+                    <Button x:Name="BtnDiffView" Style="{StaticResource ForgeButton}"
+                            Content="Diff View" Margin="0,0,8,0" Click="BtnDiffView_Click"/>
+                    <Button x:Name="BtnBackup" Style="{StaticResource ForgeButton}"
+                            Content="Backup JSON" Margin="0,0,8,0" Click="BtnBackup_Click"/>
+                    <Button x:Name="BtnRestore" Style="{StaticResource ForgeButton}"
+                            Content="Restore" Margin="0,0,10,0" Click="BtnRestore_Click"/>
+                    <Button x:Name="BtnFlashVerify" Style="{StaticResource PrimaryGreenButton}"
+                            Content="⚡ Flash &amp; Verify" Padding="15,6" Click="BtnFlashVerify_Click"/>
+                    <Button x:Name="BtnWelcome" Style="{StaticResource ForgeButton}"
+                            Content="Guide" Margin="8,0,0,0" Padding="10,6"
+                            ToolTip="Open Quick Start Guide" Click="BtnWelcome_Click"/>
+                    <Button x:Name="BtnAbout" Style="{StaticResource ForgeButton}"
+                            Content="About" Margin="6,0,0,0" Padding="10,6" Click="BtnAbout_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ════════════════════ MAIN 3-PANE WORKSPACE ════════════════════ -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="250"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="385"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT PANE: Device & Banks, Orientation, LED Matrix -->
+            <Border Grid.Column="0" Background="{StaticResource BgPanel}"
+                    BorderBrush="{StaticResource BorderHairline}" BorderThickness="0,0,1,0"
+                    Padding="14,14">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="DEVICE &amp; BANKS" FontSize="11" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextFaint}" Margin="2,0,0,10"/>
+
+                        <!-- Bank 1 Card -->
+                        <Border x:Name="BankCard1" CornerRadius="8" Background="{StaticResource BgCard}"
+                                BorderBrush="{StaticResource AccentSky}" BorderThickness="1.5"
+                                Padding="12,10" Margin="0,0,0,8" Cursor="Hand"
+                                MouseLeftButtonDown="BankCard_Click" Tag="1">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Bank 1" FontSize="13.5" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="BankSub1" Text="Primary Layer" FontSize="11"
+                                               Foreground="{StaticResource TextFaint}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <Border x:Name="BankBadge1" Grid.Column="1" CornerRadius="10"
+                                        Background="{StaticResource BgElevated}" Padding="8,3"
+                                        VerticalAlignment="Center">
+                                    <TextBlock x:Name="BankBadgeText1" Text="Not Read" FontSize="11"
+                                               Foreground="{StaticResource TextMuted}" FontWeight="SemiBold"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- Bank 2 Card -->
+                        <Border x:Name="BankCard2" CornerRadius="8" Background="{StaticResource BgCard}"
+                                BorderBrush="{StaticResource BorderHairline}" BorderThickness="1"
+                                Padding="12,10" Margin="0,0,0,8" Cursor="Hand"
+                                MouseLeftButtonDown="BankCard_Click" Tag="2">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Bank 2" FontSize="13.5" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="BankSub2" Text="Secondary Layer" FontSize="11"
+                                               Foreground="{StaticResource TextFaint}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <Border x:Name="BankBadge2" Grid.Column="1" CornerRadius="10"
+                                        Background="{StaticResource BgElevated}" Padding="8,3"
+                                        VerticalAlignment="Center">
+                                    <TextBlock x:Name="BankBadgeText2" Text="Not Read" FontSize="11"
+                                               Foreground="{StaticResource TextMuted}" FontWeight="SemiBold"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- Bank 3 Card -->
+                        <Border x:Name="BankCard3" CornerRadius="8" Background="{StaticResource BgCard}"
+                                BorderBrush="{StaticResource BorderHairline}" BorderThickness="1"
+                                Padding="12,10" Margin="0,0,0,16" Cursor="Hand"
+                                MouseLeftButtonDown="BankCard_Click" Tag="3">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Bank 3" FontSize="13.5" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="BankSub3" Text="Macros / Layer 3" FontSize="11"
+                                               Foreground="{StaticResource TextFaint}" Margin="0,2,0,0"/>
+                                </StackPanel>
+                                <Border x:Name="BankBadge3" Grid.Column="1" CornerRadius="10"
+                                        Background="{StaticResource BgElevated}" Padding="8,3"
+                                        VerticalAlignment="Center">
+                                    <TextBlock x:Name="BankBadgeText3" Text="Not Read" FontSize="11"
+                                               Foreground="{StaticResource TextMuted}" FontWeight="SemiBold"/>
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- Orientation Card -->
+                        <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderHairline}"
+                                BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="Orientation" FontSize="12.5" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                <UniformGrid Columns="4">
+                                    <RadioButton x:Name="Rot0" GroupName="Rot" Style="{StaticResource SegTab}"
+                                                 IsChecked="True" Margin="0,0,3,0" Checked="Orientation_Changed" Tag="0">
+                                        <StackPanel>
+                                            <Border Width="14" Height="18" BorderBrush="{StaticResource AccentSky}" BorderThickness="1.3"
+                                                    CornerRadius="2" HorizontalAlignment="Center" Margin="0,0,0,2">
+                                                <Rectangle Height="3" VerticalAlignment="Top" Fill="{StaticResource AccentSky}"/>
+                                            </Border>
+                                            <TextBlock Text="0°" FontSize="10.5" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton x:Name="Rot90" GroupName="Rot" Style="{StaticResource SegTab}"
+                                                 Margin="2,0,2,0" Checked="Orientation_Changed" Tag="90">
+                                        <StackPanel>
+                                            <Border Width="18" Height="14" BorderBrush="{StaticResource TextMuted}" BorderThickness="1.3"
+                                                    CornerRadius="2" HorizontalAlignment="Center" Margin="0,2,0,4">
+                                                <Rectangle Width="3" HorizontalAlignment="Right" Fill="{StaticResource TextMuted}"/>
+                                            </Border>
+                                            <TextBlock Text="90°" FontSize="10.5" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton x:Name="Rot180" GroupName="Rot" Style="{StaticResource SegTab}"
+                                                 Margin="2,0,2,0" Checked="Orientation_Changed" Tag="180">
+                                        <StackPanel>
+                                            <Border Width="14" Height="18" BorderBrush="{StaticResource TextMuted}" BorderThickness="1.3"
+                                                    CornerRadius="2" HorizontalAlignment="Center" Margin="0,0,0,2">
+                                                <Rectangle Height="3" VerticalAlignment="Bottom" Fill="{StaticResource TextMuted}"/>
+                                            </Border>
+                                            <TextBlock Text="180°" FontSize="10.5" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton x:Name="Rot270" GroupName="Rot" Style="{StaticResource SegTab}"
+                                                 Margin="3,0,0,0" Checked="Orientation_Changed" Tag="270">
+                                        <StackPanel>
+                                            <Border Width="18" Height="14" BorderBrush="{StaticResource TextMuted}" BorderThickness="1.3"
+                                                    CornerRadius="2" HorizontalAlignment="Center" Margin="0,2,0,4">
+                                                <Rectangle Width="3" HorizontalAlignment="Left" Fill="{StaticResource TextMuted}"/>
+                                            </Border>
+                                            <TextBlock Text="270°" FontSize="10.5" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+                                    </RadioButton>
+                                </UniformGrid>
+                                <TextBlock x:Name="OrientationCaption" Text="Portrait · Knobs top, USB left"
+                                           FontSize="10.5" Foreground="{StaticResource TextFaint}"
+                                           HorizontalAlignment="Center" Margin="0,7,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- LED Matrix Card -->
+                        <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderHairline}"
+                                BorderThickness="1" CornerRadius="8" Padding="12,10">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,6">
+                                    <TextBlock Text="LED Matrix" FontSize="12.5" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="LedCodeLabel" Text="0x10" FontSize="11"
+                                               Foreground="{StaticResource TextFaint}" FontFamily="Consolas"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock Text="Applies to the active bank immediately. Switch the physical keyboard to the same bank to see it."
+                                           FontSize="10" Foreground="{StaticResource TextFaint}"
+                                           TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                <UniformGrid x:Name="LedModeGrid" Columns="3" Margin="0,0,0,10"/>
+                                <WrapPanel x:Name="LedColorPanel" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                                <Button x:Name="BtnApplyLed" Style="{StaticResource ForgeButton}"
+                                        Content="Apply LED to Active Bank" Click="BtnApplyLed_Click"/>
+                                <TextBlock Text="All 6 modes &amp; 7 colors verified live (type 0x08). Firmware is write-only for LEDs."
+                                           FontSize="10" Foreground="{StaticResource TextFaint}"
+                                           TextWrapping="Wrap" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- CENTER PANE: Visual Macropad Canvas -->
+            <Border Grid.Column="1" Background="#12151C">
+                <Grid>
+                    <!-- Subtle dot grid header overlay -->
+                    <StackPanel VerticalAlignment="Top" HorizontalAlignment="Left" Margin="18,14">
+                        <TextBlock x:Name="CanvasTitle" Text="Bank 1 · 12 Keys + 3 Encoders"
+                                   FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource TextPrimary}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <Ellipse Width="7" Height="7" Fill="{StaticResource AccentOk}" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Synced" FontSize="10.5" Foreground="{StaticResource TextMuted}" Margin="0,0,12,0"/>
+                            <Ellipse Width="7" Height="7" Fill="{StaticResource AccentWarn}" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Modified" FontSize="10.5" Foreground="{StaticResource TextMuted}" Margin="0,0,12,0"/>
+                            <Ellipse Width="7" Height="7" Fill="{StaticResource TextFaint}" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Empty" FontSize="10.5" Foreground="{StaticResource TextMuted}" Margin="0,0,12,0"/>
+                            <Ellipse Width="7" Height="7" Fill="{StaticResource AccentSky}" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Selected" FontSize="10.5" Foreground="{StaticResource TextMuted}"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Dynamic Macropad Chassis -->
+                    <Viewbox Stretch="Uniform" MaxWidth="620" MaxHeight="520" Margin="24,48,24,18">
+                        <Border x:Name="MacropadChassis" Background="#181C24"
+                                BorderBrush="#2E3646" BorderThickness="1.5"
+                                CornerRadius="18" Padding="18">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="28" ShadowDepth="8" Opacity="0.45" Color="#000000"/>
+                            </Border.Effect>
+                            <Grid x:Name="MacropadContent"/>
+                        </Border>
+                    </Viewbox>
+                </Grid>
+            </Border>
+
+            <!-- RIGHT PANE: Self-Guided Control Editor -->
+            <Border Grid.Column="2" Background="{StaticResource BgPanel}"
+                    BorderBrush="{StaticResource BorderHairline}" BorderThickness="1,0,0,0"
+                    Padding="16,14">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Selected Header -->
+                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse x:Name="SelectedStatusDot" Width="9" Height="9"
+                                     Fill="{StaticResource AccentSky}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="SelectedTitle" Text="Selected: KEY1 · Bank 1"
+                                       FontSize="14.5" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <Border x:Name="SelectedBadge" HorizontalAlignment="Right" CornerRadius="10"
+                                Background="{StaticResource BgElevated}" Padding="9,3">
+                            <TextBlock x:Name="SelectedBadgeText" Text="SYNCED" FontSize="10.5"
+                                       FontWeight="SemiBold" Foreground="{StaticResource TextMuted}"/>
+                        </Border>
+                    </Grid>
+
+                    <!-- Plain-English Live Preview Card -->
+                    <Border Grid.Row="1" Background="#141922" BorderBrush="{StaticResource BorderHairline}"
+                            BorderThickness="1" CornerRadius="8" Padding="11,8" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="CURRENT ACTION" FontSize="9.5" FontWeight="SemiBold"
+                                       Foreground="{StaticResource TextFaint}" Margin="0,0,0,2"/>
+                            <TextBlock x:Name="SelectedMeaningText"
+                                       Text="Sends shortcut Ctrl+C"
+                                       FontSize="12.5" FontWeight="Medium"
+                                       Foreground="{StaticResource TextPrimary}" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="SelectedHintText"
+                                       Text="Edits stay staged until you click ⚡ Flash &amp; Verify."
+                                       FontSize="10.5" Foreground="{StaticResource TextFaint}"
+                                       TextWrapping="Wrap" Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 5 Clear Mode Tabs -->
+                    <Border Grid.Row="2" Background="{StaticResource BgFrame}"
+                            BorderBrush="{StaticResource BorderHairline}" BorderThickness="1"
+                            CornerRadius="8" Padding="3" Margin="0,0,0,12">
+                        <UniformGrid Columns="5">
+                            <RadioButton x:Name="TabKeys" GroupName="EditMode" Style="{StaticResource SegTab}"
+                                         Content="Key" Padding="4,6" FontSize="11.5" Checked="EditTab_Checked"/>
+                            <RadioButton x:Name="TabText" GroupName="EditMode" Style="{StaticResource SegTab}"
+                                         Content="Text" Padding="4,6" FontSize="11.5" Checked="EditTab_Checked"/>
+                            <RadioButton x:Name="TabMacro" GroupName="EditMode" Style="{StaticResource SegTab}"
+                                         Content="Macro" Padding="4,6" FontSize="11.5" IsChecked="True" Checked="EditTab_Checked"/>
+                            <RadioButton x:Name="TabMedia" GroupName="EditMode" Style="{StaticResource SegTab}"
+                                         Content="Media" Padding="4,6" FontSize="11.5" Checked="EditTab_Checked"/>
+                            <RadioButton x:Name="TabMouse" GroupName="EditMode" Style="{StaticResource SegTab}"
+                                         Content="Mouse" Padding="4,6" FontSize="11.5" Checked="EditTab_Checked"/>
+                        </UniformGrid>
+                    </Border>
+
+                    <!-- Editor Body -->
+                    <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+                        <Grid>
+                            <!-- KEY TAB -->
+                            <StackPanel x:Name="PanelKeys" Visibility="Collapsed">
+                                <Border Background="#151C28" BorderBrush="#26344A" BorderThickness="1"
+                                        CornerRadius="6" Padding="9,7" Margin="0,0,0,10">
+                                    <TextBlock Text="Assign one key or a keyboard shortcut (like Ctrl+C or Alt+Tab). No macro needed."
+                                               FontSize="11" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap"/>
+                                </Border>
+
+                                <TextBlock Text="1. OPTIONAL MODIFIERS (HOLD TOGETHER)" FontSize="10.5" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextFaint}" Margin="0,0,0,6"/>
+                                <UniformGrid x:Name="ModifierGrid" Columns="4" Margin="0,0,0,12"/>
+
+                                <TextBlock Text="2. CHOOSE THE KEY" FontSize="10.5" FontWeight="SemiBold"
+                                           Foreground="{StaticResource TextFaint}" Margin="0,0,0,6"/>
+                                <ComboBox x:Name="SingleKeyCombo" Margin="0,0,0,10" MaxDropDownHeight="320"/>
+
+                                <Button Style="{StaticResource ForgeButton}" Content="3. Apply Key to Selected Control"
+                                        Padding="12,8" Click="BtnApplySingleKey_Click"/>
+
+                                <Border Background="{StaticResource BgCard}" BorderBrush="{StaticResource BorderHairline}"
+                                        BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,12,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="OR CLICK A POPULAR SHORTCUT" FontSize="10" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextFaint}" Margin="0,0,0,6"/>
+                                        <WrapPanel x:Name="KeyQuickPresets"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- PLAIN TEXT TAB -->
+                            <StackPanel x:Name="PanelText" Visibility="Collapsed">
+                                <Border Background="#151C28" BorderBrush="#26344A" BorderThickness="1"
+                                        CornerRadius="6" Padding="9,7" Margin="0,0,0,10">
+                                    <TextBlock Text="Type any word, password, email snippet, or emoticon. Pressing the key will type it out automatically—no macro setup needed."
+                                               FontSize="11" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap"/>
+                                </Border>
+
+                                <Grid Margin="0,0,0,6">
+                                    <TextBlock Text="1. TEXT TO TYPE" FontSize="10.5" FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextFaint}"/>
+                                    <TextBlock x:Name="PlainTextCountLabel" Text="0 / 19 chars" FontSize="10.5"
+                                               FontFamily="Consolas" Foreground="{StaticResource AccentSky}"
+                                               HorizontalAlignment="Right"/>
+                                </Grid>
+                                <TextBox x:Name="PlainTextInput" Style="{StaticResource ForgeTextBox}"
+                                         FontSize="14" Padding="10,8" MaxLength="19" Margin="0,0,0,10"
+                                         TextChanged="PlainTextInput_TextChanged"/>
+
+                                <Button Style="{StaticResource ForgeButton}" Content="2. Apply Text to Selected Control"
+                                        Padding="12,8" Click="BtnApplyPlainText_Click"/>
+
+                                <TextBlock Text="Supports A–Z, a–z, 0–9, spaces, and standard symbols (Shift is added automatically). Tip: set a 10–50 ms Delay below if an app drops characters."
+                                           FontSize="10.5" Foreground="{StaticResource TextFaint}"
+                                           TextWrapping="Wrap" Margin="0,10,0,0"/>
+                            </StackPanel>
+
+                            <!-- MACRO TIMELINE TAB -->
+                            <StackPanel x:Name="PanelMacro">
+                                <Border Background="#151C28" BorderBrush="#26344A" BorderThickness="1"
+                                        CornerRadius="6" Padding="9,7" Margin="0,0,0,10">
+                                    <TextBlock Text="Advanced: record a live sequence or chain multiple shortcuts &amp; keys (e.g. Ctrl+A → Ctrl+C). Click any step chip to remove it."
+                                               FontSize="11" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap"/>
+                                </Border>
+
+                                <!-- Live Macro Recorder Card -->
+                                <Border x:Name="MacroRecorderCard" Background="{StaticResource BgCard}"
+                                        BorderBrush="{StaticResource BorderHairline}" BorderThickness="1"
+                                        CornerRadius="8" Padding="10" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Ellipse x:Name="RecordDot" Width="8" Height="8"
+                                                             Fill="#EF4444" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                    <TextBlock x:Name="RecordTitleText" Text="LIVE RECORDER"
+                                                               FontSize="10.5" FontWeight="SemiBold"
+                                                               Foreground="{StaticResource TextFaint}"/>
+                                                </StackPanel>
+                                                <TextBlock x:Name="RecordStatusText"
+                                                           Text="Click Record, press keys or shortcuts, then Stop. Mouse clicks &amp; delays are ignored."
+                                                           FontSize="10" Foreground="{StaticResource TextFaint}"
+                                                           TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            </StackPanel>
+                                            <Button x:Name="BtnMacroRecord" Grid.Column="1"
+                                                    Style="{StaticResource ForgeButton}"
+                                                    Content="● Record"
+                                                    Padding="12,7" VerticalAlignment="Center"
+                                                    Click="BtnMacroRecord_Click"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Grid Margin="0,0,0,6">
+                                    <TextBlock Text="SEQUENCE TIMELINE (UP TO 19 STEPS)" FontSize="10.5" FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextFaint}"/>
+                                    <TextBlock x:Name="MacroStepCountText" Text="0 / 19 steps" FontSize="10.5"
+                                               FontFamily="Consolas" Foreground="{StaticResource AccentSky}"
+                                               HorizontalAlignment="Right"/>
+                                </Grid>
+                                <Border x:Name="MacroTimelineBorder" Background="{StaticResource BgFrame}"
+                                        BorderBrush="{StaticResource BorderHairline}" BorderThickness="1"
+                                        CornerRadius="8" Padding="10" MinHeight="82" Margin="0,0,0,10">
+                                    <WrapPanel x:Name="MacroTimelinePanel"/>
+                                </Border>
+
+                                <Border Background="{StaticResource BgCard}"
+                                        BorderBrush="{StaticResource BorderHairline}" BorderThickness="1"
+                                        CornerRadius="8" Padding="10" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="ADD NEXT STEP (OPTIONAL MODIFIERS + KEY)" FontSize="10" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextFaint}" Margin="0,0,0,6"/>
+                                        <UniformGrid x:Name="MacroModGrid" Columns="4" Margin="0,0,0,8"/>
+                                        <ComboBox x:Name="MacroKeyCombo" MaxDropDownHeight="260" Margin="0,0,0,8"/>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Style="{StaticResource ForgeButton}" Content="+ Add Step"
+                                                    Margin="0,0,6,0" Click="BtnMacroAddStep_Click"/>
+                                            <Button Style="{StaticResource ForgeButton}" Content="Undo Last"
+                                                    Margin="0,0,6,0" Click="BtnMacroRemoveLast_Click"/>
+                                            <Button Style="{StaticResource ForgeButton}" Content="Clear All"
+                                                    Click="BtnMacroClear_Click"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+
+                            <!-- MEDIA TAB -->
+                            <StackPanel x:Name="PanelMedia" Visibility="Collapsed">
+                                <Border Background="#151C28" BorderBrush="#26344A" BorderThickness="1"
+                                        CornerRadius="6" Padding="9,7" Margin="0,0,0,10">
+                                    <TextBlock Text="One-click media &amp; system actions (volume, play/pause, brightness, calculator, browser). Great for rotary knobs."
+                                               FontSize="11" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap"/>
+                                </Border>
+                                <UniformGrid x:Name="MediaButtonsGrid" Columns="2"/>
+                            </StackPanel>
+
+                            <!-- MOUSE TAB -->
+                            <StackPanel x:Name="PanelMouse" Visibility="Collapsed">
+                                <Border Background="#151C28" BorderBrush="#26344A" BorderThickness="1"
+                                        CornerRadius="6" Padding="9,7" Margin="0,0,0,10">
+                                    <TextBlock Text="Assign mouse clicks, scroll wheel, or Ctrl+Wheel zoom. Best used on rotary encoder Left / Right."
+                                               FontSize="11" Foreground="{StaticResource TextMuted}" TextWrapping="Wrap"/>
+                                </Border>
+                                <UniformGrid x:Name="MouseButtonsGrid" Columns="2"/>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+
+                    <!-- Per-Key Delay Bar -->
+                    <Border Grid.Row="4" Background="{StaticResource BgCard}"
+                            BorderBrush="{StaticResource BorderHairline}" BorderThickness="1"
+                            CornerRadius="8" Padding="10,8" Margin="0,12,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="68"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Delay (ms)" VerticalAlignment="Center"
+                                       ToolTip="Pause between each step in Text or Macro mode"
+                                       Foreground="{StaticResource TextMuted}" FontSize="12" Margin="0,0,8,0"/>
+                            <TextBox x:Name="DelayTextBox" Grid.Column="1" Style="{StaticResource ForgeTextBox}"
+                                     Text="0" Padding="6,4" LostFocus="DelayTextBox_LostFocus"
+                                     KeyDown="DelayTextBox_KeyDown"/>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right"
+                                        VerticalAlignment="Center">
+                                <Button Style="{StaticResource ForgeButton}" Content="0" Padding="7,3" Margin="2,0" Click="DelayPreset_Click" Tag="0"/>
+                                <Button Style="{StaticResource ForgeButton}" Content="10" Padding="7,3" Margin="2,0" Click="DelayPreset_Click" Tag="10"/>
+                                <Button Style="{StaticResource ForgeButton}" Content="25" Padding="7,3" Margin="2,0" Click="DelayPreset_Click" Tag="25"/>
+                                <Button Style="{StaticResource ForgeButton}" Content="50" Padding="7,3" Margin="2,0" Click="DelayPreset_Click" Tag="50"/>
+                                <Button Style="{StaticResource ForgeButton}" Content="100" Padding="7,3" Margin="2,0" Click="DelayPreset_Click" Tag="100"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Revert / Clear Key Footer -->
+                    <Grid Grid.Row="5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Style="{StaticResource ForgeButton}"
+                                Content="Undo Changes" Click="BtnRevertKey_Click"/>
+                        <Button Grid.Column="2" Style="{StaticResource ForgeButton}"
+                                Content="Clear Key (Empty)" Click="BtnClearKey_Click"/>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ════════════════════ BOTTOM CONSOLE ════════════════════ -->
+        <Border Grid.Row="2" Background="{StaticResource BgPanel}"
+                BorderBrush="{StaticResource BorderHairline}" BorderThickness="0,1,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="36"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Console Header -->
+                <Border Grid.Row="0" Background="#151820"
+                        BorderBrush="{StaticResource BorderHairline}" BorderThickness="0,0,0,1"
+                        Padding="14,0">
+                    <Grid>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="Communication &amp; Verification Log"
+                                       FontSize="12.5" FontWeight="SemiBold" Margin="0,0,18,0"/>
+                            <TextBlock x:Name="PipelineBanner"
+                                       Text="READY · Select Read All Banks or Flash &amp; Verify"
+                                       FontSize="11" FontFamily="Consolas"
+                                       Foreground="{StaticResource TextFaint}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <RadioButton x:Name="ConsoleTabSummary" GroupName="ConsoleTab"
+                                         Style="{StaticResource SegTab}" Content="Summary"
+                                         Padding="10,3" IsChecked="True" Checked="ConsoleTab_Checked"/>
+                            <RadioButton x:Name="ConsoleTabHex" GroupName="ConsoleTab"
+                                         Style="{StaticResource SegTab}" Content="Hex Packets"
+                                         Padding="10,3" Margin="4,0,0,0" Checked="ConsoleTab_Checked"/>
+                            <RadioButton x:Name="ConsoleTabDiff" GroupName="ConsoleTab"
+                                         Style="{StaticResource SegTab}" Content="Verification Diff"
+                                         Padding="10,3" Margin="4,0,0,0" Checked="ConsoleTab_Checked"/>
+                            <Button Style="{StaticResource ForgeButton}" Content="Clear"
+                                    Padding="8,2" FontSize="11" Margin="10,0,0,0" Click="BtnClearLog_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Console Body -->
+                <Grid Grid.Row="1">
+                    <ListBox x:Name="LogList" Background="#0F1217" BorderThickness="0"
+                             Foreground="{StaticResource TextPrimary}" FontFamily="Consolas"
+                             FontSize="11.5" Padding="10,4"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="0,1.5">
+                                    <TextBlock Text="{Binding TimeText}" Foreground="#5B6475" Margin="0,0,8,0"/>
+                                    <TextBlock Text="{Binding TagText}" Foreground="{Binding TagBrush}"
+                                               FontWeight="SemiBold" Width="64"/>
+                                    <TextBlock Text="{Binding Message}" Foreground="{Binding MsgBrush}" Margin="0,0,10,0"/>
+                                    <Border Background="{Binding BadgeBg}" CornerRadius="4" Padding="6,0"
+                                            Visibility="{Binding BadgeVisibility}">
+                                        <TextBlock Text="{Binding Badge}" Foreground="{Binding BadgeFg}"
+                                                   FontSize="10.5" FontWeight="SemiBold"/>
+                                    </Border>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <DataGrid x:Name="DiffGrid" Visibility="Collapsed" Margin="0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Bank" Binding="{Binding Bank}" Width="75"/>
+                            <DataGridTextColumn Header="Control" Binding="{Binding Control}" Width="110"/>
+                            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="110"/>
+                            <DataGridTextColumn Header="Hardware State" Binding="{Binding HardwareValue}" Width="240"/>
+                            <DataGridTextColumn Header="Pending Edit" Binding="{Binding PendingValue}" Width="240"/>
+                            <DataGridTextColumn Header="Delay" Binding="{Binding DelayChange}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

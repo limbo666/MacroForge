@@ -1,0 +1,167 @@
+<Window x:Class="HidForgePro.WelcomeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MacroForge — Quick Start Guide"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="560"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgFrame}"
+        Foreground="{StaticResource TextPrimary}"
+        FontFamily="Segoe UI"
+        FontSize="12.5">
+
+    <Border Background="{StaticResource BgPanel}"
+            BorderBrush="{StaticResource BorderHairline}"
+            BorderThickness="1"
+            CornerRadius="12"
+            Margin="12"
+            Padding="28,24">
+        <StackPanel>
+            <!-- Top Logo & Greeting -->
+            <Image Source="pack://application:,,,/Assets/logo.png"
+                   Width="76" Height="76"
+                   HorizontalAlignment="Center"
+                   RenderOptions.BitmapScalingMode="HighQuality"
+                   Margin="0,0,0,10"/>
+
+            <TextBlock Text="Welcome to MacroForge"
+                       FontSize="22" FontWeight="Bold"
+                       Foreground="{StaticResource TextPrimary}"
+                       HorizontalAlignment="Center"/>
+            <TextBlock Text="Quick Start Guide — 3 simple steps to take full control of your keypad"
+                       FontSize="12"
+                       Foreground="{StaticResource TextMuted}"
+                       TextAlignment="Center"
+                       Margin="0,4,0,16"/>
+
+            <Rectangle Height="1" Fill="{StaticResource BorderHairline}" Margin="0,0,0,16"/>
+
+            <!-- Step 1: Connect -->
+            <Border Background="{StaticResource BgCard}"
+                    BorderBrush="#1E6083"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="14,12"
+                    Margin="0,0,0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="30" Height="30" CornerRadius="15"
+                            Background="#102533" BorderBrush="{StaticResource AccentSky}" BorderThickness="1.3"
+                            Margin="0,1,13,0" VerticalAlignment="Top">
+                        <TextBlock Text="1" FontWeight="Bold" FontSize="13"
+                                   Foreground="{StaticResource AccentSky}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Connect Your Keypad"
+                                   FontSize="13.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimary}"/>
+                        <TextBlock FontSize="11.5" LineHeight="17.5"
+                                   Foreground="{StaticResource TextMuted}"
+                                   TextWrapping="Wrap" Margin="0,3,0,0">
+                            Plug in your mini macro keypad over USB. MacroForge automatically detects compatible devices (<Run Foreground="{StaticResource AccentSky}" FontFamily="Consolas">1189:8840</Run> / <Run Foreground="{StaticResource AccentSky}" FontFamily="Consolas">883x</Run>) and lights up the <Run Foreground="{StaticResource AccentOk}" FontWeight="SemiBold">green status pill</Run> in the top bar.
+                        </TextBlock>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Step 2: Read & Back Up -->
+            <Border Background="{StaticResource BgCard}"
+                    BorderBrush="#634B17"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="14,12"
+                    Margin="0,0,0,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="30" Height="30" CornerRadius="15"
+                            Background="#2B2311" BorderBrush="{StaticResource AccentWarn}" BorderThickness="1.3"
+                            Margin="0,1,13,0" VerticalAlignment="Top">
+                        <TextBlock Text="2" FontWeight="Bold" FontSize="13"
+                                   Foreground="{StaticResource AccentWarn}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Read &amp; Back Up Your 3 Banks"
+                                   FontSize="13.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimary}"/>
+                        <TextBlock FontSize="11.5" LineHeight="17.5"
+                                   Foreground="{StaticResource TextMuted}"
+                                   TextWrapping="Wrap" Margin="0,3,0,0">
+                            With <Run Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold">Auto-Read</Run> on (or click <Run Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold">Read All Banks</Run>), MacroForge safely reads all 3 onboard memory banks with zero writes to flash. Use <Run Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold">Backup JSON</Run> anytime for a restorable snapshot.
+                        </TextBlock>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Step 3: Edit, Write & Verify -->
+            <Border Background="{StaticResource BgCard}"
+                    BorderBrush="#1C5A48"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="14,12"
+                    Margin="0,0,0,14">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Width="30" Height="30" CornerRadius="15"
+                            Background="#102B24" BorderBrush="{StaticResource AccentOk}" BorderThickness="1.3"
+                            Margin="0,1,13,0" VerticalAlignment="Top">
+                        <TextBlock Text="3" FontWeight="Bold" FontSize="13"
+                                   Foreground="{StaticResource AccentOk}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Configure, Flash &amp; Verify"
+                                   FontSize="13.5" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextPrimary}"/>
+                        <TextBlock FontSize="11.5" LineHeight="17.5"
+                                   Foreground="{StaticResource TextMuted}"
+                                   TextWrapping="Wrap" Margin="0,3,0,0">
+                            Select any key or knob (<Run Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold">↘  ●  ↙</Run>) to assign a <Run Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold">Key</Run>, plain <Run Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold">Text</Run>, live-recorded <Run Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold">Macro</Run>, <Run Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold">Media</Run>, or <Run Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold">Mouse</Run> action—and tune LEDs per bank. Edits stay staged until you click <Run Foreground="{StaticResource AccentOk}" FontWeight="SemiBold">⚡ Flash &amp; Verify</Run>, which writes to flash and reads back every slot to confirm.
+                        </TextBlock>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Compact Tip Strip -->
+            <Border Background="#141820"
+                    BorderBrush="{StaticResource BorderHairline}"
+                    BorderThickness="1"
+                    CornerRadius="6"
+                    Padding="12,8"
+                    Margin="0,0,0,18">
+                <TextBlock FontSize="10.8" Foreground="{StaticResource TextFaint}" TextAlignment="Center" TextWrapping="Wrap">
+                    <Run Foreground="{StaticResource AccentSky}" FontWeight="SemiBold">Tip:</Run> Re-open this guide anytime from the <Run Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold">Guide</Run> button in the top toolbar  ·  Rotate layout with <Run Foreground="{StaticResource TextPrimary}" FontWeight="SemiBold">0° / 90° / 180° / 270°</Run>
+                </TextBlock>
+            </Border>
+
+            <!-- Footer: Don't show again + Get Started -->
+            <Grid>
+                <CheckBox x:Name="DontShowAgainCheck"
+                          Content="Don't show this on startup"
+                          Foreground="{StaticResource TextMuted}"
+                          FontSize="11.5"
+                          VerticalAlignment="Center"
+                          Cursor="Hand"/>
+                <Button Style="{StaticResource PrimaryGreenButton}"
+                        Content="Get Started"
+                        Width="136"
+                        HorizontalAlignment="Right"
+                        IsDefault="True"
+                        IsCancel="True"
+                        Click="GetStarted_Click"/>
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>
